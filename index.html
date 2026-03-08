@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水中美丽的你</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-weight: 300;
+            text-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.6);
+            font-size: 1rem;
+            margin-bottom: 50px;
+            font-style: italic;
+        }
+
+        .choices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .choice-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 40px 20px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .choice-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .choice-card.selected {
+            background: rgba(255,255,255,0.15);
+            border-color: rgba(255,255,255,0.5);
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(255,255,255,0.1);
+        }
+
+        .choice-card.disabled {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.8);
+            position: absolute;
+        }
+
+        .choice-title {
+            font-size: 1.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .play-btn {
+            background: transparent;
+            color: rgba(255,255,255,0.8);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            opacity: 0;
+        }
+
+        .choice-card.selected .play-btn {
+            opacity: 1;
+        }
+
+        .play-btn:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(255,255,255,0.6);
+        }
+
+        .play-btn:disabled {
+            opacity: 0;
+            cursor: not-allowed;
+        }
+
+        .music-player {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .music-player.active {
+            display: block;
+        }
+
+        audio {
+            width: 100%;
+            max-width: 250px;
+            height: 40px;
+            filter: invert(1);
+        }
+
+        .final-message {
+            margin-top: 40px;
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.7);
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            line-height: 1.8;
+        }
+
+        .final-message.show {
+            opacity: 1;
+        }
+
+        .reset-btn {
+            margin-top: 30px;
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.4);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.4rem; }
+            .choices-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .choice-card {
+                padding: 30px 15px;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <h1>人生如时间，是一条不停向前流动的河流。<br>水中美丽的你——月亮姑娘，<br>如何感受我们这段故事呢？</h1>
+        <p class="subtitle">（只有一次选择哦，就像人生没有后悔药）</p>
+        
+        <div class="choices-grid" id="choicesGrid">
+            <!-- 选项1：灿烂 -->
+            <div class="choice-card" data-choice="1" onclick="makeChoice(1)">
+                <div class="choice-title">灿烂</div>
+                <button class="play-btn" id="btn-1" disabled>
+                    ▶ 聆听
+                </button>
+                <div class="music-player" id="player-1">
+                    <audio controls src="https://你的bucket名.oss-cn-地域.aliyuncs.com/song1.mp3"></audio>
+                </div>
+            </div>
+
+            <!-- 选项2：混沌 -->
+            <div class="choice-card" data-choice="2" onclick="makeChoice(2)">
+                <div class="choice-title">混沌</div>
+                <button class="play-btn" id="btn-2" disabled>
+                    ▶ 聆听
+                </button>
+                <div class="music-player" id="player-2">
+                    <audio controls src="https://你的bucket名.oss-cn-地域.aliyuncs.com/song2.mp3"></audio>
+                </div>
+            </div>
+
+            <!-- 选项3：暗黑 -->
+            <div class="choice-card" data-choice="3" onclick="makeChoice(3)">
+                <div class="choice-title">暗黑</div>
+                <button class="play-btn" id="btn-3" disabled>
+                    ▶ 聆听
+                </button>
+                <div class="music-player" id="player-3">
+                    <audio controls src="https://你的bucket名.oss-cn-地域.aliyuncs.com/song3.mp3"></audio>
+                </div>
+            </div>
+        </div>
+
+        <div class="final-message" id="finalMessage">
+            这就是此刻，你想对时间河流说的话。<br>
+            无论选择什么，都是属于我们的故事。
+        </div>
+        
+        <button class="reset-btn" id="resetBtn" onclick="resetChoice()">
+            重新选择（测试用）
+        </button>
+    </div>
+
+    <script>
+        // 检查是否已选择
+        window.onload = function() {
+            const selected = localStorage.getItem('riverChoice');
+            if (selected) {
+                applyChoice(parseInt(selected));
+            }
+        };
+
+        function makeChoice(choiceId) {
+            if (localStorage.getItem('riverChoice')) return;
+            
+            localStorage.setItem('riverChoice', choiceId);
+            applyChoice(choiceId);
+        }
+
+        function applyChoice(selectedId) {
+            const cards = document.querySelectorAll('.choice-card');
+            
+            cards.forEach(card => {
+                const id = parseInt(card.getAttribute('data-choice'));
+                const btn = document.getElementById(`btn-${id}`);
+                const player = document.getElementById(`player-${id}`);
+                
+                if (id === selectedId) {
+                    card.classList.add('selected');
+                    btn.disabled = false;
+                    player.classList.add('active');
+                } else {
+                    setTimeout(() => {
+                        card.style.opacity = '0';
+                        card.style.pointerEvents = 'none';
+                        card.style.transform = 'scale(0.8)';
+                    }, 400);
+                }
+            });
+
+            setTimeout(() => {
+                document.getElementById('finalMessage').classList.add('show');
+                document.getElementById('resetBtn').style.display = 'inline-block';
+            }, 600);
+        }
+
+        function resetChoice() {
+            if (confirm('确定要重置这次选择吗？')) {
+                localStorage.removeItem('riverChoice');
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>
